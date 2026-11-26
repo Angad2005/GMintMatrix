@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test tests/finance.test.mjs",
     "preview": "vite preview --host 0.0.0.0",

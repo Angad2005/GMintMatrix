@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDeterministicAnswer, calculateLedgerSummary } from '../src/finance.js';
+import { buildDeterministicAnswer, calculateLedgerSummary, parseCsvTransactions } from '../src/finance.js';
 
 const rows = [
   { type: 'sale', amount: 10000, status: 'received', party: 'Counter sales' },
@@ -19,4 +19,13 @@ test('copilot deterministic answer names receivables and does not claim bank rec
   const answer = buildDeterministicAnswer('Who owes me money?', rows);
   assert.match(answer, /Ramesh/);
   assert.match(answer, /not verified bank receipts/);
+});
+
+test('backend CSV statement parser handles credit and debit columns', () => {
+  const parsed = parseCsvTransactions('Date,Description,Debit,Credit\n2026-11-26,UPI receipt,,950\n2026-11-25,Stock purchase,400,');
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].type, 'sale');
+  assert.equal(parsed[0].amount, 950);
+  assert.equal(parsed[1].type, 'purchase');
+  assert.equal(parsed[1].amount, 400);
 });
