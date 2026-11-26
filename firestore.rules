@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validMoneyEntry(data) {
+      return data.keys().hasOnly([
+          'title', 'party', 'type', 'category', 'amount', 'mode', 'date',
+          'status', 'source', 'documentPath', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.party is string && data.party.size() > 0 && data.party.size() <= 160
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.type in ['sale', 'purchase', 'expense']
+        && data.mode in ['Cash', 'UPI', 'Bank', 'Credit']
+        && data.status in ['received', 'due', 'payable', 'paid']
+        && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 180))
+        && (!('documentPath' in data) || (data.documentPath is string && data.documentPath.size() <= 500));
+    }
+
+    match /users/{userId} {
+      allow read: if signedInAs(userId);
+      allow create, update: if signedInAs(userId)
+        && request.resource.data.keys().hasOnly(['upiId', 'businessName', 'sampleReconciled', 'updatedAt'])
+        && (!('upiId' in request.resource.data) || request.resource.data.upiId is string)
+        && (!('businessName' in request.resource.data) || (request.resource.data.businessName is string && request.resource.data.businessName.size() <= 120))
+        && (!('sampleReconciled' in request.resource.data) || request.resource.data.sampleReconciled is bool);
+      allow delete: if false;
+
+      match /transactions/{transactionId} {
+        allow read: if signedInAs(userId);
+        allow create, update: if signedInAs(userId) && validMoneyEntry(request.resource.data);
+        allow delete: if signedInAs(userId);
+      }
+
+      match /documents/{documentId} {
+        allow read: if signedInAs(userId);
+        allow create: if signedInAs(userId)
+          && request.resource.data.keys().hasOnly(['name', 'contentType', 'size', 'storagePath', 'createdAt'])
+          && request.resource.data.name is string
+          && request.resource.data.size is number
+          && request.resource.data.size > 0
+          && request.resource.data.size <= 15728640
+          && request.resource.data.storagePath is string
+          && (!('contentType' in request.resource.data) || request.resource.data.contentType in ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf', 'text/csv']);
+        allow update: if false;
+        allow delete: if signedInAs(userId);
+      }
+    }
+  }
+}
