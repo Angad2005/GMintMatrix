@@ -1,45 +1,62 @@
 # GMatrixMint (GMM) — General Money Manager
 
-**Speak it. Scan it. Structure it. Keep your business khata in sync.**
+**Speak it. Scan it. Structure it. Understand your money.**
 
-GMatrixMint is a merchant-first bookkeeping and financial-clarity prototype for small Indian businesses. It helps a shop owner turn short voice notes, handwritten ledger pages and manual entries into a reviewable digital khata, then see recorded income, paid outflow, customer receivables and supplier payables in one place.
+GMatrixMint (GMM) is an AI-powered financial management and bookkeeping platform designed to help anyone organise, track and understand their money in one place.
+
+Whether you're a student managing monthly expenses, a salaried individual tracking income and savings, a freelancer handling payments, or a shop owner maintaining financial records, GMM provides a simple way to bring your financial information together.
+
+Users can add transactions through voice notes, upload financial documents or enter records manually. GMM helps structure this information into a digital financial ledger, making it easier to understand income, expenses, balances and overall cash flow.
+
+The platform follows a simple approach: **one platform for everyone, without requiring users to select a financial profile during signup.**
 
 The product name is **GMatrixMint**. **GMM** is the short name and also stands for **General Money Manager**.
+
+---
 
 ## What is included
 
 | Area | Included behaviour |
 |---|---|
-| Dukaan dashboard | Ledger-derived totals, recent entries, activity trace and a bookkeeping-readiness indicator |
-| Hinglish voice capture | Browser speech-to-text plus a lightweight parser; entries are staged for review before saving |
-| Kaccha-khata document flow | Image/PDF/CSV upload, Firebase Storage metadata, and a Gemini structured-extraction API when Cloud Run is configured |
+| Financial dashboard | Overview of recorded income, expenses, recent entries, activity and financial-record readiness |
+| Hinglish voice capture | Browser speech-to-text with a lightweight parser; transactions are staged for review before saving |
+| Financial document upload | Image/PDF/CSV upload, Firebase Storage metadata and Gemini structured extraction when Cloud Run is configured |
 | Review queue | Edit, approve or remove staged entries before they reach the ledger |
-| Khata ledger | Search, customer/supplier dues, WhatsApp reminder drafts, UPI payment-intent links and CSV export |
+| Financial ledger | Search and manage recorded transactions, view incoming and outgoing amounts, and export records as CSV |
+| Payment and reminder tools | WhatsApp reminder drafts and UPI payment-intent links where applicable |
 | Cash flow | Deterministic income/outflow summary and date-based chart |
 | Financial readiness pack | Downloadable JSON information pack and a clearly labelled illustrative record-completeness index |
-| GMM Copilot | Answers grounded in the signed-in user's ledger; deterministic financial totals are computed in server code |
+| GMM Copilot | Answers grounded in the signed-in user's financial records; deterministic financial totals are computed in server code |
 | Agent activity | User-visible service/workflow events (not hidden model reasoning) |
 
-The navigation is intentionally focused on one live merchant workflow: **Dukaan**. Other unbuilt workspace modes have been removed from the live navigation.
+GMM is designed around a single, straightforward financial workspace. Users do not need to select whether they are students, salaried employees, freelancers or business owners during signup.
+
+The same core features can be used by different people according to the financial records they choose to maintain.
+
+---
 
 ## Architecture
 
 ```text
 React + Vite web app
-  ├─ Firebase Authentication (Google sign-in)
-  ├─ Cloud Firestore (users/{uid}/transactions and documents metadata)
-  ├─ Firebase Storage (users/{uid}/documents/*)
-  └─ Optional VITE_BACKEND_URL
-       └─ Google Cloud Run / Express API
-            ├─ Firebase Admin verifies ID tokens
-            ├─ Firestore reads the authenticated merchant's records
-            ├─ Deterministic finance functions calculate totals and balances
-            └─ Gemini Enterprise Agent Platform (optional, via @google/genai)
-                 ├─ Natural-language explanation for the Copilot
-                 └─ Structured candidate extraction from image/PDF/CSV uploads
+ ├─ Firebase Authentication (Google sign-in)
+ ├─ Cloud Firestore (users/{uid}/transactions and documents metadata)
+ ├─ Firebase Storage (users/{uid}/documents/*)
+ └─ Optional VITE_BACKEND_URL
+      └─ Google Cloud Run / Express API
+           ├─ Firebase Admin verifies ID tokens
+           ├─ Firestore reads the authenticated user's records
+           ├─ Deterministic finance functions calculate totals and balances
+           └─ Gemini Enterprise Agent Platform (optional, via @google/genai)
+                ├─ Natural-language explanation for the Copilot
+                └─ Structured candidate extraction from image/PDF/CSV uploads
 ```
 
-**Financial arithmetic stays in deterministic JavaScript functions.** Gemini receives pre-computed totals for explanation and may extract candidate fields from a document. The merchant reviews extracted fields before saving them. The browser never receives a Gemini key or service-account credential.
+**Financial arithmetic stays in deterministic JavaScript functions.** Gemini receives pre-computed totals for explanation and may extract candidate fields from a document. The user reviews extracted fields before saving them.
+
+The browser never receives a Gemini key or service-account credential.
+
+---
 
 ## Run the demo locally
 
@@ -51,7 +68,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Leave the Firebase values blank to use the browser-only demo workspace. Demo entries/settings persist in that browser's local storage. Open **Settings → Reset sample demo data** to restore the original judging dataset.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). Leave the Firebase values blank to use the browser-only demo workspace. Demo entries/settings persist in that browser's local storage.
+
+Open **Settings → Reset sample demo data** to restore the original judging dataset.
 
 The browser-only mode is deliberately useful as a reliable fallback:
 
@@ -63,9 +82,13 @@ The browser-only mode is deliberately useful as a reliable fallback:
 
 For microphone capture, use localhost or HTTPS and grant browser microphone permission. Browser speech recognition support varies; the Sample button is the guaranteed fallback.
 
+---
+
 ## Configure Firebase
 
 Follow [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) for the current project-specific setup, including Google sign-in, Firestore, Storage, security rules and Firebase Hosting.
+
+---
 
 ## Configure the Google Cloud Run API
 
@@ -88,7 +111,9 @@ gcloud auth application-default login
 npm run dev
 ```
 
-The local API listens on `http://localhost:8080`. From the project root, set `VITE_BACKEND_URL=http://localhost:8080` in `.env.local` and restart Vite. For authenticated routes, the browser must also be signed in through Firebase and the Firebase project must match the API's project.
+The local API listens on `http://localhost:8080`. From the project root, set `VITE_BACKEND_URL=http://localhost:8080` in `.env.local` and restart Vite.
+
+For authenticated routes, the browser must also be signed in through Firebase and the Firebase project must match the API's project.
 
 ### Deploy to Cloud Run
 
@@ -106,9 +131,10 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 Grant the Cloud Run runtime service account access to Firestore and Vertex AI/Gemini:
 
 ```bash
-gcloud projects add-iam-policy-binding "$PROJECT_ID" \\
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${SERVICE_ACCOUNT}" --role="roles/datastore.user"
-gcloud projects add-iam-policy-binding "$PROJECT_ID" \\
+
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${SERVICE_ACCOUNT}" --role="roles/aiplatform.user"
 ```
 
@@ -117,11 +143,12 @@ Create `backend/cloudrun.env.yaml` from the example and set the actual project a
 ```bash
 cp backend/cloudrun.env.yaml.example backend/cloudrun.env.yaml
 # Edit backend/cloudrun.env.yaml before deployment.
-gcloud run deploy gmm-api \\
-  --source backend \\
-  --region "$REGION" \\
-  --service-account "$SERVICE_ACCOUNT" \\
-  --allow-unauthenticated \\
+
+gcloud run deploy gmm-api \
+  --source backend \
+  --region "$REGION" \
+  --service-account "$SERVICE_ACCOUNT" \
+  --allow-unauthenticated \
   --env-vars-file backend/cloudrun.env.yaml
 ```
 
@@ -149,10 +176,12 @@ For production, update `GMM_WEB_ORIGINS` in `backend/cloudrun.env.yaml` to the e
 |---|---|---|---|
 | GET | `/health` | No | Basic process health |
 | GET | `/api/health` | No | API, Firebase Admin and Gemini configuration status |
-| POST | `/api/copilot` | Firebase ID token | Loads the signed-in merchant's latest ledger records and returns a grounded answer |
-| POST | `/api/ingest/document` | Firebase ID token | Accepts one image/PDF/CSV file (max 15 MB) and returns candidate ledger rows |
+| POST | `/api/copilot` | Firebase ID token | Loads the signed-in user's latest financial records and returns a grounded answer |
+| POST | `/api/ingest/document` | Firebase ID token | Accepts one image/PDF/CSV file (max 15 MB) and returns candidate transaction rows |
 
 See [backend-contract.md](./backend-contract.md) for request and response details.
+
+---
 
 ## Important product boundaries (say these accurately in the demo)
 
@@ -161,13 +190,16 @@ These are intentional prototype boundaries, not features to imply are already pr
 - **No real bank or UPI statement connection.** The reconciliation button runs a built-in sample scenario. It does not fetch a statement or match bank transactions.
 - **Readiness index is illustrative.** The `680 → 715` transition is a demonstration of record-completeness UX, not a credit-bureau score, loan approval prediction or lending decision.
 - **No OCEN or Account Aggregator connection.** The downloaded JSON is a GMM financial information pack, not a signed OCEN application or AA data payload. Real AA data sharing requires supported participants and explicit consent flows.
-- **No automated WhatsApp sending.** The app opens a pre-filled draft for the merchant to review and send.
+- **No automated WhatsApp sending.** The app opens a pre-filled draft for the user to review and send.
 - **No payment execution.** The UPI deep link opens a compatible payment app; GMM does not initiate or confirm a payment.
 - **No BigQuery integration yet.** The Copilot reads Firestore records. BigQuery is deliberately marked as a future integration in the UI.
 - **No tax engine.** The assistant can organise records for review, but does not calculate GST liability or provide tax advice.
-- **Browser-only document fallback is mock data, not OCR.** Real extraction requires the configured Cloud Run + Gemini service. All candidates still need merchant approval.
+- **Browser-only document fallback is mock data, not OCR.** Real extraction requires the configured Cloud Run + Gemini service. All candidates still need user approval.
+- **No mandatory financial profile selection.** GMM does not require users to identify themselves as students, salaried employees, freelancers or business owners to access the platform.
 
 These distinctions make the live demo credible and prevent a judge from mistaking a prototype interaction for a live financial integration.
+
+---
 
 ## Tests and build
 
@@ -180,4 +212,32 @@ npm run test:all         # Both suites
 npm run build            # Production Vite build
 ```
 
-The backend can also be syntax checked with `node --check backend/src/server.js` and `node --check backend/src/finance.js`.
+The backend can also be syntax checked with:
+
+```bash
+node --check backend/src/server.js
+node --check backend/src/finance.js
+```
+
+---
+
+## Future enhancements
+
+GMM is designed to grow into a more complete financial intelligence platform. Potential future additions include:
+
+- AI-powered transaction categorisation and anomaly detection.
+- Cash-flow forecasting and spending insights.
+- Savings goals and emergency-fund planning.
+- Personalised financial health reports.
+- Tax and compliance assistance based on applicable user circumstances.
+- Multilingual voice-based transaction entry.
+- Advanced financial analytics and what-if simulations.
+- Optional integrations with supported financial data providers, subject to consent and availability.
+
+## Vision
+
+**GMatrixMint aims to make financial management simple and accessible for everyone.**
+
+Instead of maintaining scattered records and manually calculating finances, users can bring their financial information into one place, understand where their money goes and make more informed financial decisions.
+
+**One platform. Every kind of user. Better financial clarity.**
